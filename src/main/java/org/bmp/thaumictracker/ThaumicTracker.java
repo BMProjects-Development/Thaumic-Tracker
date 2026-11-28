@@ -26,6 +26,7 @@ public final class ThaumicTracker {
     private static final String CATEGORY = "key.categories.thaumictracker.main";
     public static final KeyMapping TOGGLE = new KeyMapping("key.thaumictracker.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY);
     public static final KeyMapping NEXT_PAGE = new KeyMapping("key.thaumictracker.next_page", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY);
+    private static final KeyMapping POSITION = new KeyMapping("key.thaumictracker.position", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
     private final TrackerPreferences preferences = new TrackerPreferences(FMLPaths.CONFIGDIR.get().resolve("thaumictracker.json"));
     private final TrackerHud hud = new TrackerHud();
     private Object connection;
@@ -44,11 +45,14 @@ public final class ThaumicTracker {
     private void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE);
         event.register(NEXT_PAGE);
+        event.register(POSITION);
     }
     private void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, ResourceLocation.fromNamespaceAndPath(ID, "research"),
                 (graphics, delta) -> {
-                    if (preferences.visible() && selected != null && snapshot != null) hud.render(graphics, snapshot);
+                    if (preferences.visible() && selected != null && snapshot != null) {
+                        hud.render(graphics, snapshot, preferences.position());
+                    }
                 });
     }
 
@@ -59,6 +63,9 @@ public final class ThaumicTracker {
         if (mc.screen == null) {
             while (TOGGLE.consumeClick()) preferences.setVisible(!preferences.visible());
             while (NEXT_PAGE.consumeClick()) hud.nextPage();
+            while (POSITION.consumeClick()) {
+                if (mc.screen == null) mc.setScreen(new TrackerPositionScreen(preferences, hud, snapshot));
+            }
         }
         if (++ticks % 10 == 0) refresh(mc);
     }

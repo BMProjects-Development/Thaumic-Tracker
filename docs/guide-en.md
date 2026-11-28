@@ -80,16 +80,22 @@ lists the requirements for advancing the research stage.
 | --- | --- |
 | **J** | Show or hide the panel without clearing the selection. |
 | **]** | Show the next page of a long requirement list. |
+| **K** | Open the panel position editor. |
 
-Change either binding in **Options → Controls → Key Binds → Thaumic Tracker**.
+Change the bindings in **Options → Controls → Key Binds → Thaumic Tracker**.
 Use the keys while playing with menus closed. The page indicator appears
 only when there are multiple pages and shows the configured page key.
 A new research stage returns the list to its first page.
 
-The panel hides while screens are open, the F3 overlay is shown, or the HUD
-is hidden with F1. Very small GUI areas may leave no room for the panel:
-lower Minecraft's GUI scale or enlarge the window. The tracker has no separate
-size or position setting.
+To move the panel, press **K** in-game and drag it with the left mouse button.
+Close the editor with **Done** or **Esc** to save. Use **Reset position** to
+return the panel to the upper right. You can move the example panel before
+pinning any research. The position applies across worlds and adapts when you
+resize the window or change Minecraft's GUI scale.
+
+During play, the panel hides while other screens are open, the F3 overlay is
+shown, or the HUD is hidden with F1. If the panel has too little room, lower
+Minecraft's GUI scale or enlarge the window.
 
 ## Switching and stopping tracking
 

@@ -41,4 +41,41 @@ class TrackerPreferencesTest {
             assertEquals("pack:repaired", new TrackerPreferences(file).selected("anything"));
         }
     }
+
+    @Test void savesAndResetsPanelPositionAlongsideExistingSettings() throws Exception {
+        Path file = folder.resolve("tracker.json");
+        Files.writeString(file, """
+                {"visible":false,"selections":{"world":"pack:research"}}
+                """);
+        var settings = new TrackerPreferences(file);
+        assertNull(settings.position());
+        var moved = new TrackerPreferences.Position(0.12, 0.83);
+        settings.setPosition(moved);
+        var restored = new TrackerPreferences(file);
+        assertEquals(moved, restored.position());
+        assertFalse(restored.visible());
+        assertEquals("pack:research", restored.selected("world"));
+
+        restored.setPosition(null);
+        assertNull(new TrackerPreferences(file).position());
+    }
+
+    @Test void validatesSavedCoordinates() throws Exception {
+        Path file = folder.resolve("tracker.json");
+        Files.writeString(file, """
+                {"hudX":-1,"hudY":2}
+                """);
+        assertEquals(new TrackerPreferences.Position(0, 1), new TrackerPreferences(file).position());
+        Files.writeString(file, """
+                {"hudX":0.2}
+                """);
+        assertNull(new TrackerPreferences(file).position());
+        Files.writeString(file, """
+                {"visible":false,"selections":{"world":"pack:research"},"hudX":"NaN","hudY":0.2}
+                """);
+        var restored = new TrackerPreferences(file);
+        assertNull(restored.position());
+        assertFalse(restored.visible());
+        assertEquals("pack:research", restored.selected("world"));
+    }
 }

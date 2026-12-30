@@ -4,6 +4,7 @@ import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
 import com.leclowndu93150.thaumaturge.api.research.pool.AspectPoolAccess;
+import com.leclowndu93150.thaumaturge.client.screen.TTTooltips;
 import com.leclowndu93150.thaumaturge.client.screen.research.EntryDetailScreen;
 import com.leclowndu93150.thaumaturge.content.research.PlayerKnowledge;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -41,6 +42,7 @@ import org.slf4j.LoggerFactory;
 @EventBusSubscriber(modid = ThaumicTracker.ID, value = Dist.CLIENT)
 public final class TrackerClientSmoke {
     private static final Identifier ID = Identifier.parse("thaumictracker:tracker_test");
+    private static final Identifier SCAN = Identifier.parse("thaumictracker:aspect_scan");
     private static int phase;
     private static int delay = 40;
     private static int ticks;
@@ -82,6 +84,7 @@ public final class TrackerClientSmoke {
             case 1 -> {
                 mutateServer(mc, (player, knowledge) -> {
                     knowledge.addResearch(ID);
+                    knowledge.addResearch(SCAN);
                     var aer = player.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY)
                             .getOrThrow(ResourceKey.create(IAspect.REGISTRY_KEY, Identifier.parse("thaumaturge:aer")));
                     AspectPoolAccess.spend(player, aer, AspectPoolAccess.amount(player, aer));
@@ -113,6 +116,10 @@ public final class TrackerClientSmoke {
                 mc.setScreen(screen);
                 check(((EntryDetailScreenAccessor) (Object) screen).thaumictracker$model().entryId().equals(ID), "Accessor Mixin not applied");
                 check(button(mc).getMessage().equals(TrackerSnapshot.tr("track")), "Track button missing");
+                var flag = Identifier.parse("thaumaturge:scanned/aspect/thaumaturge/lux");
+                var scan = TrackerSnapshot.read(mc.player, SCAN).rows().getFirst();
+                check(scan.text().equals(TrackerSnapshot.tr("research", TTTooltips.prereqEntryName(flag))),
+                        "Aspect scan label differs from the book");
                 var observation = TrackerSnapshot.read(mc.player, ID).rows().getLast();
                 check(observation.met() && observation.count().equals("4 / 4"), "Aspect balance did not sync to the client");
                 phase++; delay = 20;

@@ -20,6 +20,9 @@ on your HUD while gathering items, exploring, or working at your base.
 
 ## Getting started
 
+Thaumic Tracker 1.1.1 supports Thaumaturge 1.1.x and 1.2.0, including research
+created with KubeThaum 1.4.1.
+
 1. Install the mod on your **client** alongside Thaumaturge and its dependencies.
    The server does not need Thaumic Tracker. KubeThaum is optional.
 2. Open a research entry in the Thaumonomicon and click the pin ribbon at the

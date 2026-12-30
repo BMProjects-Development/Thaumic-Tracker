@@ -1,0 +1,10 @@
+{
+  "category": "thaumaturge:basics",
+  "name": "Compound aspect scan",
+  "column": 31,
+  "row": 30,
+  "stages": [{
+    "text": "Discover Lux",
+    "required_research": ["thaumaturge:scanned/aspect/thaumaturge/lux"]
+  }]
+}

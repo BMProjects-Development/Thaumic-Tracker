@@ -128,6 +128,24 @@ public final class TrackerGameTest {
         var template = trims.stages().getFirst().obtain().getFirst();
         player.getInventory().setItem(0, new ItemStack(template.items().get(1)));
         check(TrackerSnapshot.read(player, trimsId).ready(), "New research did not accept an alternative smithing template");
+
+        // The only requirement is a compound aspect scan. The server decides whether
+        // discovering it without a scan flag is sufficient on the installed version.
+        var scanId = ResourceLocation.parse("thaumictracker:aspect_scan");
+        knowledge.learn(scanId);
+        var scan = TrackerSnapshot.read(player, scanId);
+        check(!scan.ready() && !scan.rows().getFirst().met(), "Undiscovered aspect counted as scanned");
+        var lux = player.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY)
+                .getOrThrow(ResourceKey.create(IAspect.REGISTRY_KEY, ResourceLocation.parse("thaumaturge:lux")));
+        AspectPoolAccess.refund(player, lux, 1);
+        var flag = ResourceLocation.parse("thaumaturge:scanned/aspect/thaumaturge/lux");
+        check(AspectPoolAccess.isDiscovered(player, lux) && !knowledge.hasCompleted(flag), "Expected discovery without a scan flag");
+        var discovered = TrackerSnapshot.read(player, scanId);
+        check(discovered.rows().getFirst().met() == discovered.ready(), "Aspect scan row disagrees with stage readiness");
+        knowledge.learn(flag);
+        knowledge.markComplete(flag);
+        var scanned = TrackerSnapshot.read(player, scanId);
+        check(scanned.ready() && scanned.rows().getFirst().met(), "Completed scan flag ignored");
         helper.succeed();
     }
     private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message); }

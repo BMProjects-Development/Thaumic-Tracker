@@ -1,14 +1,17 @@
 package org.bmp.thaumictracker;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectComponents;
+import com.leclowndu93150.thaumaturge.api.capability.PlayerResearch;
 import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeType;
 import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
 import com.leclowndu93150.thaumaturge.api.research.ResearchRequirement;
 import com.leclowndu93150.thaumaturge.api.research.pool.AspectPoolAccess;
+import com.leclowndu93150.thaumaturge.client.screen.TTTooltips;
 import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
 import com.leclowndu93150.thaumaturge.content.research.note.ResearchNoteData;
 import com.leclowndu93150.thaumaturge.content.research.note.ResearchNotes;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
@@ -37,8 +40,10 @@ public record TrackerSnapshot(Component title, Component status, List<Row> rows,
         var stage = entry.stages().get(index);
         List<Row> rows = new ArrayList<>();
         for (ResourceLocation required : stage.requiredResearch()) {
-            Component name = ResearchNotes.entryName(player.registryAccess(), required);
-            rows.add(new Row(tr("research", name), ItemStack.EMPTY, knowledge.hasCompleted(required)));
+            Component name = player.level().isClientSide() && required.getPath().startsWith("scanned/aspect/")
+                    ? TTTooltips.prereqEntryName(required)
+                    : ResearchNotes.entryName(player.registryAccess(), required);
+            rows.add(new Row(tr("research", name), ItemStack.EMPTY, prerequisiteMet(player, knowledge, required)));
         }
         for (ResearchRequirement required : stage.obtain()) {
             int have = ResearchManager.countMatching(player, required);
@@ -69,6 +74,27 @@ public record TrackerSnapshot(Component title, Component status, List<Row> rows,
         }
         boolean ready = ResearchManager.stageRequirementsMet(player, knowledge, entry, id, index);
         return new TrackerSnapshot(title, tr("stage", index + 1, entry.stages().size()), List.copyOf(rows), ready);
+    }
+
+    // Thaumaturge 1.1.0 only checks completion. Later versions also accept discovered
+    // compound aspects without a scan flag. Resolve the optional native check once.
+    private static final Method PREREQUISITE = findPrerequisiteCheck();
+
+    private static Method findPrerequisiteCheck() {
+        try {
+            return ResearchManager.class.getMethod("requirementSatisfied", Player.class, PlayerResearch.class, ResourceLocation.class);
+        } catch (NoSuchMethodException absentOnLegacy) {
+            return null;
+        }
+    }
+
+    private static boolean prerequisiteMet(Player player, PlayerResearch knowledge, ResourceLocation required) {
+        if (PREREQUISITE == null) return knowledge.hasCompleted(required);
+        try {
+            return (boolean) PREREQUISITE.invoke(null, player, knowledge, required);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Cannot check research prerequisite " + required, error);
+        }
     }
 
     public static ItemStack representative(ResearchRequirement requirement) {

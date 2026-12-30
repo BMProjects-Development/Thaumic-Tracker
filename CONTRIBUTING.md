@@ -15,10 +15,13 @@ Dependency versions are maintained in `gradle.properties`.
 
 ## Thaumaturge integration
 
-Tracker 1.1 targets Thaumaturge 1.1. Thaumaturge's
-[update notes](https://github.com/Leclowndu93150/Thaumaturge/blob/c71c2a275ca12278984bee4c7b3918e41f17033f/changelog.md)
-cover book scrolling, text overflow fixes, research tree changes, and new entries.
-These improve the book without replacing the pinned requirements HUD.
+Tracker 1.1.1 supports Thaumaturge 1.1.x and 1.2.0. Use
+`-Pthaumaturge_file_id=9452543` to repeat both smoke tests on 1.1.0 or
+`-Pthaumaturge_file_id=9815157` for 1.1.1.
+The HUD uses Thaumaturge's prerequisite check when available. On 1.1.0 the
+server only requires the matching research flag to be complete.
+The scan test covers both discovery and explicit completion.
+
 Keep reading research from the registry instead of maintaining entry-specific rules.
 Multiblock diagrams and recipe displays describe crafting, not stage requirements;
 they should not become extra checkboxes in the tracker.
